@@ -40,6 +40,7 @@ jobs:
         run: |
           mkdir -p _site
           cp anivault/index.html anivault/styles.css anivault/app.js anivault/data.js _site/
+          cp -r anivault/covers _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
