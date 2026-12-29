@@ -395,7 +395,8 @@
       return `<div class="season-row note-row"><span>${esc(txt)}</span></div>`;
     }
     const pct = seasonPercent(s);
-    const state = seasonStateText(s) + (s.annotation ? ` (${s.annotation})` : "");
+    const baseState = seasonStateText(s);
+    const state = s.annotation && !baseState.includes(s.annotation) ? `${baseState} (${s.annotation})` : baseState;
     const count = `${fmtNum(s.watched)}/${s.total != null ? fmtNum(s.total) : "--"}`;
     const bar = s.total != null ? `<div class="bar"><i style="width:${pct}%"></i></div>` : "";
     return `
