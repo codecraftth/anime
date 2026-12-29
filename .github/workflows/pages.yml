@@ -1,20 +1,18 @@
-name: Deploy AniVault to GitHub Pages
+name: Deploy Anime Notebook to GitHub Pages
 
-# Publishes the AniVault static page (anivault/: index.html + styles.css
-# + app.js + data.js, where data.js is a generated copy of the watchlist)
-# to GitHub Pages.
+# Publishes the static Anime Notebook viewer (anime-site/) to GitHub Pages.
 # Site URL: https://codecraftth.github.io/anime/
 # (repo name is the subpath; all site paths are relative so this works)
 #
-# This repo is the Anime Notebook only. The page is static; edits made
-# on it are kept in the browser's local storage, and the editable
-# Streamlit app in app.py does not run on GitHub Pages.
+# This repo is the Anime Notebook only. The viewer is static/read-only;
+# the editable Streamlit app in app.py does not run on GitHub Pages.
 
 on:
   push:
     branches: [main]
     paths:
-      - 'anivault/**'
+      - 'anime-site/**'
+      - 'data/watchlist.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -38,9 +36,9 @@ jobs:
         uses: actions/checkout@v4
       - name: Assemble site
         run: |
-          mkdir -p _site
-          cp anivault/index.html anivault/styles.css anivault/app.js anivault/data.js _site/
-          cp -r anivault/covers _site/
+          mkdir -p _site/data
+          cp anime-site/index.html anime-site/style.css anime-site/app.js _site/
+          cp data/watchlist.json _site/data/watchlist.json
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
