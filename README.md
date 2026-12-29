@@ -30,9 +30,8 @@ The supplied list is stored in `data/watchlist.json` and remains on the local ma
 ## Static page (GitHub Pages)
 
 A read-only static viewer in `anime-site/` is published at
-https://codecraftth.github.io/project/ (search/filter/browse only).
-The CODECRAFT site itself lives only at the root domain
-https://codecraftth.github.io/ . The full editable app remains
+https://codecraftth.github.io/anime/ (search/filter/browse only).
+The full editable app remains
 the Streamlit app in `app.py`; GitHub Pages serves static files
 only, so editing/publishing is not available on the static page.
 
