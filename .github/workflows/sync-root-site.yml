@@ -1,0 +1,42 @@
+name: Sync CODECRAFT to root domain
+
+# After this repo's main changes the CODECRAFT site (codecraft/), ask the
+# codecraftth/codecraftth.github.io repo to redeploy it at the root domain
+# right away, instead of waiting for its 30-minute schedule.
+#
+# Optional: this needs a repository secret ROOT_DISPATCH_TOKEN in THIS
+# repo — a fine-grained PAT limited to codecraftth/codecraftth.github.io
+# with "Actions: Read and write" permission. Without the secret this
+# workflow simply reports that and succeeds (schedule sync still applies).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'codecraft/**'
+      - '.github/workflows/sync-root-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report skipped (no token configured)
+        if: ${{ secrets.ROOT_DISPATCH_TOKEN == '' }}
+        run: |
+          echo "ROOT_DISPATCH_TOKEN is not set in this repo, so the root-domain"
+          echo "site will pick up this change on its 30-minute schedule in"
+          echo "codecraftth/codecraftth.github.io. To deploy immediately after"
+          echo "every push, add that secret (fine-grained PAT for"
+          echo "codecraftth/codecraftth.github.io with Actions: Read and write)."
+      - name: Trigger root-domain deploy
+        if: ${{ secrets.ROOT_DISPATCH_TOKEN != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.ROOT_DISPATCH_TOKEN }}
+        run: |
+          gh api -X POST repos/codecraftth/codecraftth.github.io/dispatches \
+            -f event_type=deploy-codecraft
+          echo "Requested deploy of codecraftth.github.io from this repo's main."
