@@ -1,0 +1,53 @@
+name: Deploy Anime Notebook to GitHub Pages
+
+# Publishes the static Anime Notebook viewer (anime-site/) to GitHub Pages.
+# Site URL: https://codecraftth.github.io/project/
+# (repo name is the subpath; all site paths are relative so this works)
+#
+# The CODECRAFT site is NOT deployed from this repo anymore — it lives only
+# at the root domain https://codecraftth.github.io/ via the sync workflow
+# in codecraftth/codecraftth.github.io. This repo's /project/ subpath is
+# reserved for the Anime Notebook (static viewer; the editable Streamlit
+# app in app.py does not run on GitHub Pages).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'anime-site/**'
+      - 'data/watchlist.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p _site/data
+          cp anime-site/index.html anime-site/style.css anime-site/app.js _site/
+          cp data/watchlist.json _site/data/watchlist.json
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

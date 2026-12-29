@@ -16,8 +16,9 @@ host ที่ไหนก็ได้ที่เสิร์ฟไฟล์ st
 ส่วน repo `codecraftth.github.io` มี workflow ที่ดึงโฟลเดอร์นั้นไป
 deploy ขึ้น root domain ให้อัตโนมัติทุก 30 นาที จึงไม่ต้อง copy ไฟล์ซ้ำ
 
-- repo `project` ปิด GitHub Pages แล้ว เว็บที่ `/project/` ไม่ deploy ซ้ำ
-  (ลบ workflow `.github/workflows/pages.yml` ออกจาก repo `project` แล้ว)
+- repo `project` ไม่ deploy เว็บ CODECRAFT ที่ `/project/` อีกต่อไป
+  พื้นที่ `/project/` ใช้เป็นหน้า Anime Notebook (static แบบอ่านอย่างเดียว
+  จากโฟลเดอร์ `anime-site/` ใน repo `project`) แทน
 - แก้ไฟล์ใน `codecraft/` แล้ว push เข้า `main` → เว็บที่โดเมนหลักอัปเดตเอง
   ภายในรอบ sync ถัดไป (หรือกดสั่ง deploy เองที่ repo
   `codecraftth.github.io` → Actions → Run workflow)

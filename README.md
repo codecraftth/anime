@@ -27,6 +27,15 @@ streamlit run app.py
 
 The supplied list is stored in `data/watchlist.json` and remains on the local machine.
 
+## Static page (GitHub Pages)
+
+A read-only static viewer in `anime-site/` is published at
+https://codecraftth.github.io/project/ (search/filter/browse only).
+The CODECRAFT site itself lives only at the root domain
+https://codecraftth.github.io/ . The full editable app remains
+the Streamlit app in `app.py`; GitHub Pages serves static files
+only, so editing/publishing is not available on the static page.
+
 ## Share as read-only
 
 Set `ANIME_NOTEBOOK_READ_ONLY=true` in the host environment, or add this to Streamlit app secrets:
