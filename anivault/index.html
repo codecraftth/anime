@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AniVault · Anime Tracker — รายการอนิเมะและมังงะของฉัน">
+<title>AniVault · Anime Tracker</title>
+<style>
+  :root{
+    --bg:#100a1c; --surface:rgba(196,181,253,.06); --surface-2:rgba(196,181,253,.11);
+    --line:rgba(196,181,253,.14); --line-2:rgba(196,181,253,.24);
+    --text:#f1ecfb; --muted:#a89ac8; --muted-2:#7c6f9e;
+    --accent:#a855f7; --accent-2:#7c3aed; --cyan:#c4b5fd; --amber:#ffb547; --green:#4ade80; --red:#f87171;
+    --r-m:14px; --r-l:22px; --shadow:0 18px 48px -18px rgba(0,0,0,.75);
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+    background-image:
+      radial-gradient(circle at 50% 100%, rgba(196,181,253,.10) 21%, transparent 22%),
+      radial-gradient(circle at 50% 100%, rgba(196,181,253,.07) 33%, transparent 34%),
+      radial-gradient(circle at 50% 100%, rgba(196,181,253,.05) 45%, transparent 46%),
+      radial-gradient(circle at 50% 100%, rgba(196,181,253,.10) 21%, transparent 22%);
+    background-size:84px 42px;
+    background-position:0 0,0 0,0 0,42px 21px;}
+  body::after{content:"アニメ記録 · 紫";position:fixed;top:14px;right:10px;z-index:-1;writing-mode:vertical-rl;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-size:54px;letter-spacing:.28em;
+    color:rgba(196,181,253,.08);pointer-events:none;}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh; color:var(--text); font-size:15px; line-height:1.6;
+    font-family:"Noto Sans Thai","Sarabun","IBM Plex Sans Thai","Segoe UI",system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(139,92,246,.30), transparent 60%),
+      radial-gradient(900px 480px at 92% 4%, rgba(168,85,247,.22), transparent 62%),
+      var(--bg);
+    background-attachment:fixed; -webkit-font-smoothing:antialiased;
+  }
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+  .hidden{display:none!important}
+
+  header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
+    background:linear-gradient(180deg,rgba(18,10,30,.94),rgba(18,10,30,.6));border-bottom:1px solid var(--line)}
+  .topbar{display:flex;align-items:center;gap:12px;padding:13px 0;flex-wrap:wrap}
+  .logo{width:40px;height:40px;border-radius:12px;flex:0 0 40px;overflow:hidden;background:#000;
+    box-shadow:0 8px 22px -8px rgba(0,0,0,.85);border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s}
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .logo:hover{transform:scale(1.08) rotate(-3deg);box-shadow:0 10px 26px -8px rgba(0,0,0,.9)}
+  .brand{font-weight:800;font-size:17px;letter-spacing:.02em}
+  .brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+  .topbar .spacer{flex:1}
+  .searchbox{display:flex;align-items:center;gap:7px;background:rgba(20,10,34,.55);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px;min-width:200px;flex:0 1 300px}
+  .searchbox input{background:none;border:0;outline:none;flex:1;font-size:13.5px;color:var(--text)}
+  .searchbox input::placeholder{color:var(--muted-2)}
+  .iconbtn{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-2);
+    border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer}
+  .iconbtn:hover{background:var(--surface-2)}
+  select.sortsel{background:var(--surface);border:1px solid var(--line-2);border-radius:999px;
+    padding:7px 10px;font-size:13px;cursor:pointer;color-scheme:dark}
+  select.sortsel option{background:#1d1230;color:var(--text)}
+
+  .hero{padding:22px 0 4px}
+  .hero h1{font-size:clamp(22px,3.4vw,30px);margin:0 0 4px}
+  .hero p{color:var(--muted);margin:0 0 14px;font-size:13.5px}
+  #stats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+  .chipstat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:12.5px;color:var(--muted)}
+  .chipstat b{display:block;font-size:17px;color:var(--text);line-height:1.25}
+  .chipstat b.amber{color:var(--amber)} .chipstat b.green{color:var(--green)} .chipstat b.purple{color:var(--accent)}
+
+  #catchips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+  .catchip{border:1px solid var(--line-2);background:transparent;color:var(--muted);border-radius:999px;
+    padding:5px 13px;font-size:12.5px;cursor:pointer}
+  .catchip.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent;font-weight:700}
+  .catchip:hover{color:var(--text)}
+
+  .secttl{font-size:17px;font-weight:800;margin:26px 0 4px;color:#fff}
+  .secttl .cnt{color:var(--muted);font-size:12.5px;font-weight:600;margin-left:8px}
+  .secsub{font-size:12.5px;color:var(--muted-2);margin:0 0 12px}
+
+  /* continue watching */
+  .contlist{display:flex;flex-direction:column;gap:7px}
+  .contitem{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-m);padding:10px 14px}
+  .contitem:hover{background:var(--surface-2)}
+  .contitem .ctitle{font-weight:700;font-size:14.5px;cursor:pointer;min-width:0}
+  .contitem .ctitle:hover{color:var(--cyan)}
+  .contitem .cmeta{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .contitem .cbar{flex:1;min-width:70px;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .contitem .cbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:99px}
+  .plus1{flex:0 0 auto;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:0;
+    border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 6px 16px -6px rgba(124,58,237,.8)}
+  .plus1:hover{filter:brightness(1.15)} .plus1:active{transform:scale(.96)}
+  @media (max-width:640px){ .contitem{flex-wrap:wrap} .contitem .cbar{order:5;flex-basis:100%} }
+
+  /* airing */
+  .airingbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px}
+  .airingbox .note{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+  .upd{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:0;border-radius:999px;
+    padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer}
+  .upd:hover{filter:brightness(1.15)} .upd:disabled{opacity:.55;cursor:wait}
+  .airlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .airitem{display:flex;gap:10px;align-items:baseline;font-size:13px;background:rgba(255,255,255,.04);
+    border:1px solid var(--line);border-radius:10px;padding:8px 12px;flex-wrap:wrap}
+  .airitem .when{color:var(--amber);font-weight:800;white-space:nowrap}
+  .airitem .ep{color:var(--cyan);font-weight:700;white-space:nowrap}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:12px}
+  @media (max-width:400px){ .grid{grid-template-columns:1fr} }
+  .card{display:flex;gap:12px;background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--line);border-radius:var(--r-l);padding:14px;cursor:pointer;
+    box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s}
+  .card:hover{transform:translateY(-2px);border-color:var(--line-2)}
+  .cover{width:86px;height:122px;flex:0 0 86px;border-radius:12px;object-fit:cover;border:1px solid var(--line-2);
+    background:linear-gradient(160deg,#3b215e,#170f26);display:flex;align-items:center;justify-content:center;
+    font-size:30px;overflow:hidden}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cbody{flex:1;min-width:0}
+  .ctitle2{font-size:15.5px;font-weight:800;line-height:1.35;color:#fff}
+  .ctitle2 .yr{color:var(--muted);font-size:12px;font-weight:600;margin-left:5px}
+  .alt{font-size:11.5px;color:var(--muted-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .genre{font-size:12px;color:var(--cyan);margin-top:3px}
+  .rate{font-size:13.5px;font-weight:800;color:var(--amber);margin-top:2px}
+  .added{font-size:11.5px;color:var(--muted-2)}
+  .seasons{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .srow{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}
+  .srow .sline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .srow .nm{font-weight:700;color:#fff}
+  .srow .nm .act{color:var(--green);font-size:11px;font-weight:800}
+  .srow .cnt{margin-left:auto;color:var(--muted);white-space:nowrap}
+  .srow .st{color:var(--cyan);font-size:11.5px}
+  .sbar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+  .sbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:99px}
+  .srow.done .sbar i{background:linear-gradient(90deg,#16a34a,var(--green))}
+  .srow.note{color:var(--muted);font-style:normal}
+  .totline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:9px;font-size:13px}
+  .totline .tot{font-weight:800;color:#fff}
+  .totline .pct{color:var(--cyan);font-weight:700}
+  .totline .wt{color:var(--muted);font-size:12px;margin-left:auto}
+  .hint{font-size:11px;color:var(--muted-2);margin-top:3px}
+  .badge{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line-2);color:var(--cyan);font-weight:700}
+  .badge.fin{background:rgba(74,222,128,.14);color:var(--green);border-color:rgba(74,222,128,.35)}
+  .badge.watch{background:rgba(168,85,247,.16);color:#d8b4fe;border-color:rgba(168,85,247,.4)}
+  .badge.new{background:transparent;color:var(--muted)}
+
+  #empty{text-align:center;color:var(--muted);padding:36px 0;font-size:14px}
+  footer{color:var(--muted-2);font-size:12px;text-align:center;padding:28px 0 34px}
+
+  /* detail page + profile (inspired by original views) */
+  .backbtn{background:var(--surface);border:1px solid var(--line-2);border-radius:999px;color:var(--text);
+    padding:7px 15px;font-size:13px;cursor:pointer;margin:16px 0 12px}
+  .backbtn:hover{background:var(--surface-2)}
+  .sphead{display:flex;gap:16px;align-items:flex-start;background:linear-gradient(180deg,#251737,#170f26);
+    border:1px solid var(--line-2);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .spcover{width:92px;height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--line-2);
+    box-shadow:0 8px 22px rgba(0,0,0,.5);flex:0 0 92px;background:linear-gradient(160deg,#3b215e,#170f26);
+    display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+  .spcover img{width:100%;height:100%;object-fit:cover;display:block}
+  .spinfo{flex:1;min-width:0}
+  .spinfo h2{margin:0 0 4px;font-size:19px;color:#fff}
+  .spmeta2{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:9px}
+  .spgroup{font-weight:800;font-size:14.5px;margin:20px 0 8px;color:#fff}
+  .spgroup .cnt{color:var(--muted);font-size:12px;font-weight:600;margin-left:6px}
+  .spsub{font-size:12px;color:var(--muted-2);margin-bottom:8px}
+  #spage .seasons{display:flex;flex-direction:column;gap:6px}
+  #spage .srow{font-size:13.5px;padding:10px 12px}
+  .epctrl{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .epctrl button{background:var(--surface-2);border:1px solid var(--line-2);color:var(--text);border-radius:9px;
+    padding:5px 12px;font-size:13px;cursor:pointer;font-weight:700}
+  .epctrl button:hover{background:rgba(168,85,247,.25)}
+  .epctrl input{width:76px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;
+    padding:6px 9px;font-size:13px;color-scheme:dark}
+  .epctrl .lbl{font-size:12px;color:var(--muted)}
+  .rateedit{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .rateedit input{width:84px;background:var(--surface);border:1px solid var(--line-2);border-radius:9px;
+    padding:6px 9px;font-size:13px;color-scheme:dark}
+  @media (max-width:560px){ .sphead{flex-direction:column} .spcover{width:76px;height:108px} }
+
+  #profile{margin:14px 0 26px}
+  .phead{display:flex;gap:16px;align-items:center;background:linear-gradient(180deg,#251737,#170f26);
+    border:1px solid var(--line-2);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  .pavatar{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--line-2);
+    box-shadow:0 0 0 4px rgba(196,181,253,.15), 0 8px 22px rgba(0,0,0,.5);flex:0 0 84px;
+    background:linear-gradient(160deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:34px;overflow:hidden}
+  .pavatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .pinfo{flex:1;min-width:0}
+  .pname b{font-size:20px;color:#fff}
+  .pform{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .pform input{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(20,10,34,.5);color:var(--text);font-size:13px}
+  .pform button{background:var(--surface-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 13px;font-size:13px;cursor:pointer}
+  .psec{font-weight:800;font-size:14px;margin:18px 0 8px;color:#fff}
+  .toplist{display:flex;flex-direction:column;gap:6px}
+  .topitem{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line);
+    border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+  .topitem:hover{background:rgba(255,255,255,.08)}
+  .topitem .rk{font-weight:900;color:var(--cyan);width:22px}
+  .topitem b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topitem .val{color:var(--amber);font-weight:800}
+  .catbars{display:flex;flex-direction:column;gap:8px}
+  .catbar{display:grid;grid-template-columns:170px 1fr 30px;gap:10px;align-items:center;font-size:12.5px}
+  .catbar .tr{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .catbar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--accent-2));border-radius:99px}
+  @media (max-width:640px){ .phead{flex-wrap:wrap} .catbar{grid-template-columns:110px 1fr 26px} }
+  .danger{background:transparent;border:1px solid rgba(248,113,113,.5);color:var(--red);border-radius:10px;
+    padding:8px 14px;font-size:12.5px;cursor:pointer;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap topbar">
+    <div class="logo" id="logoBtn" title="โปรไฟล์ของฉัน" role="button" tabindex="0" aria-label="โปรไฟล์ของฉัน">📺</div>
+    <div class="brand">AniVault<small>Anime Tracker</small></div>
+    <div class="spacer"></div>
+    <label class="searchbox">🔎<input id="q" type="search" placeholder="ค้นหาชื่อเรื่อง…" aria-label="ค้นหาชื่อเรื่อง"></label>
+    <select class="sortsel" id="sort" aria-label="เรียงลำดับ">
+      <option value="default">⇅ เรียงตามลำดับเดิม</option>
+      <option value="rating">★ คะแนนสูง → ต่ำ</option>
+      <option value="progress-desc">ความคืบหน้า % มาก → น้อย</option>
+      <option value="progress-asc">ความคืบหน้า % น้อย → มาก</option>
+      <option value="year-desc">ปีใหม่ → เก่า</option>
+      <option value="year-asc">ปีเก่า → ใหม่</option>
+      <option value="title">ชื่อเรื่อง A–Z</option>
+    </select>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- หน้าแรก -->
+  <main id="mainView">
+    <section class="hero">
+      <h1>AniVault · Anime Tracker</h1>
+      <p>เรื่องทั้งหมดที่ฉันดูและอ่าน — ความคืบหน้าต่อเรื่องและต่อซีซัน อัปเดตด้วยปุ่ม +1 ได้เลย</p>
+      <div id="stats" aria-live="polite"></div>
+      <div id="catchips" aria-label="กรองตามแนว"></div>
+    </section>
+
+    <section id="continue">
+      <h2 class="secttl">📺 ดูต่อ<span class="cnt" id="continueCnt"></span></h2>
+      <p class="secsub">เรียงใกล้จบที่สุดก่อน · กด +1 ได้เลยไม่ต้องเปิดการ์ด</p>
+      <div class="contlist" id="continueList"></div>
+    </section>
+
+    <section id="airing">
+      <h2 class="secttl">📅 ตอนใหม่ออกอากาศ<span class="cnt" id="airingCnt"></span></h2>
+      <div class="airingbox">
+        <div id="airingNote" class="note">ยังไม่เคยดึงข้อมูล · จาก AniList</div>
+        <button class="upd" id="airingBtn" type="button">🔄 อัปเดตตารางฉาย</button>
+        <div class="airlist" id="airingList"></div>
+      </div>
+    </section>
+
+    <section id="cats"></section>
+    <p id="empty" class="hidden">ไม่พบเรื่องที่ตรงกับตัวกรอง</p>
+  </main>
+
+  <!-- หน้ารายละเอียดเรื่อง (คลิกการ์ด) -->
+  <main id="spage" class="hidden"></main>
+
+  <!-- หน้าโปรไฟล์ -->
+  <main id="profile" class="hidden"></main>
+
+  <footer>AniVault · Anime Tracker — ข้อมูลปกและข้อมูลอัปเดตจาก AniList · ความคืบหน้าที่กด +1 / แก้ไข จะจำไว้ในเบราว์เซอร์นี้เท่านั้น</footer>
+</div>
+
+<script>
+"use strict";
+const RAW_DATA = [{"id":"one-piece","title":"One Piece","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":1999,"parts":"23 ภาค","progress":["SS1 East Blue: 46/52"],"total":"46/1163+ (กำลังฉาย)","rating":"8.7","cover_image":"https://cdn.myanimelist.net/images/anime/1244/138851.jpg"},{"id":"jojos-bizarre-adventure","title":"JoJo's Bizarre Adventure","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2012,"parts":"7 ภาค","progress":["SS1 Phantom Blood & Battle Tendency: --/26","SS2 Stardust Crusaders: --/48","SS3 Stardust Crusaders Egypt Arc: 42/42","SS4 Diamond is Unbreakable: 39/39","SS5 Golden Wind: 34/39","SS6 Stone Ocean: --/38","SS7 Steel Ball Run: 2/-- (กำลังดู)"],"total":"117/190+","rating":"8.2"},{"id":"sword-art-online","title":"Sword Art Online","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2012,"parts":"5 ภาค","progress":["SS1: 25/25","SS2: 24/24","SS3 Alicization: 24/24","SS4 War of Underworld: 23/23","SS5 Alternative GGO: --/12"],"total":"76/108 (70%)","rating":"7.2"},{"id":"attack-on-titan","title":"Attack on Titan","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2013,"parts":"4 ภาค","progress":["SS1: 25/25","SS2: 12/12","SS3: 22/22","SS4 The Final Season: 35/35"],"total":"94/94 (100%)","rating":"9.0"},{"id":"one-punch-man","title":"One Punch Man","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2015,"parts":"3 ภาค","progress":["SS1: 12/12","SS2: 12/12","SS3: --/12"],"total":"24/36 (67%)","rating":"8.0"},{"id":"assassination-classroom","title":"Assassination Classroom","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2015,"parts":"2 ภาค","progress":["SS1: 11/22","SS2: --/25"],"total":"11/47 (23%)","rating":"7.9"},{"id":"overlord","title":"Overlord","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2015,"parts":"4 ภาค","progress":["SS1: 13/13","SS2: --/13","SS3: --/13","SS4: --/13"],"total":"13/52 (25%)","rating":"7.9"},{"id":"my-hero-academia","title":"My Hero Academia","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2016,"parts":"8 ภาค","progress":["SS1: 13/13","SS2: 25/25","SS3: 25/25","SS4: 25/25","SS5: 25/25","SS6: 25/25","SS7: 25/25","SS8: 8/8"],"total":"171/171 (100%)","rating":"7.8"},{"id":"konosuba","title":"KonoSuba: God's Blessing on This Wonderful World!","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2016,"parts":"3 ภาค","progress":["SS1: --/10","SS2: --/10","SS3: --/11"],"total":"0/31 (0%)","rating":"8.1"},{"id":"that-time-i-got-reincarnated-as-a-slime","title":"That Time I Got Reincarnated as a Slime","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2018,"parts":"4 ภาค","progress":["SS1: 24/24","SS2: 24/24","SS3: 24/24","SS4: 24/24"],"total":"96/96 (100%)","rating":"8.1"},{"id":"demon-slayer","title":"Demon Slayer: Kimetsu no Yaiba","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2019,"parts":"4 ภาค","progress":["SS1: 26/26","SS2 Entertainment District Arc: 11/11","SS3 Swordsmith Village Arc: 11/11","SS4 Hashira Training Arc: 8/8"],"total":"58/63 (92%)","rating":"8.6"},{"id":"fire-force","title":"Fire Force","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2019,"parts":"3 ภาค","progress":["SS1: 2/24","SS2: --/24","SS3 Final Season: --/25"],"total":"2/73 (3%)","rating":"7.2"},{"id":"jujutsu-kaisen","title":"Jujutsu Kaisen","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2020,"parts":"2 ภาค","progress":["SS1: 24/24","SS2 Shibuya Incident Arc: 23/23"],"total":"59/59 (100%)","rating":"8.5"},{"id":"record-of-ragnarok","title":"Record of Ragnarok","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2021,"parts":"2 ภาค","progress":["SS1: 12/12","SS2: 27/30"],"total":"39/42 (93%)","rating":"7.4"},{"id":"tokyo-revengers","title":"Tokyo Revengers","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2021,"parts":"4 ซีซัน | 2 ONA Mini-Series","progress":["SS1: 2/24","SS2 Christmas Showdown: --/13","SS3 Tenjiku Arc: --/13","SS4 War of the Three Titans: --/-- (กำลังฉาย)","[O] Chibi Revenger 24 ตอน | ตอนแถมสั้นเน้นตลก","[O] Fairy Tale Revengers 18 ตอน | มินิซีรีส์เสริมขำๆ"],"total":"2/50+ | รวมมูฟวี่/เสริม: 0/42","rating":"7.7"},{"id":"campfire-cooking-in-another-world","title":"Campfire Cooking in Another World with My Absurd Skill","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2023,"parts":"1 ภาค","progress":["SS1: 12/12"],"total":"12/12 (100%)","rating":"7.6"},{"id":"solo-leveling-anime","title":"Solo Leveling","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2024,"parts":"1 ภาค","progress":["SS1: 25/25"],"total":"25/25 (100%)","rating":"8.3"},{"id":"wind-breaker","title":"Wind Breaker","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2024,"parts":"1 ภาค","progress":["SS1: 25/25"],"total":"25/25 (100%)","rating":"7.9"},{"id":"kaiju-no-8","title":"Kaiju No.8","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2024,"parts":"1 ภาค","progress":["SS1: 24/24"],"total":"24/24 (100%)","rating":"8.1"},{"id":"tsue-to-tsurugi-no-wistoria","title":"Tsue to Tsurugi no Wistoria","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2024,"parts":"3 ภาค","progress":["SS1: 12/12","SS2: 12/12","SS3: ยังไม่ฉาย"],"total":"24/24+ (100%)","rating":"7.7"},{"id":"sakamoto-days","title":"Sakamoto Days","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2025,"parts":"1 ภาค","progress":["SS1: 22/22"],"total":"22/22 (100%)","rating":"7.8"},{"id":"marriage-toxin","title":"Marriage Toxin","kind":"anime","category":"แฟนตาซี & ผจญภัย","year":2026,"parts":"1 ภาค","progress":["SS1: --/13"],"total":"0/13 (0%)","rating":"-"},{"id":"food-wars","title":"Food Wars! Shokugeki no Soma","kind":"anime","category":"อาหาร","year":2015,"parts":"5 ภาค","progress":["SS1 The First Plate: 8/24","SS2 The Second Plate: --/13","SS3 The Third Plate: --/24","SS4 The Fourth Plate: --/12","SS5 The Fifth Plate: --/13"],"total":"8/86 (จบแล้ว)","rating":"7.8"},{"id":"blue-lock","title":"Blue Lock","kind":"anime","category":"กีฬา","year":2022,"parts":"4 ภาค","progress":["SS1: 24/24","Movie: Episode Nagi ✅","SS2: VS. U-20 Japan 14/14","SS3: Neo Egoist League — กำลังสร้าง"],"total":"38/38 + 1 Movie (100%)","rating":"8.0"},{"id":"kaguya-sama-love-is-war","title":"Kaguya-sama: Love is War","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2019,"parts":"3 ภาค","progress":["SS1: 12/12","SS2: 12/12","SS3: 13/13"],"total":"37/37 (100%)","rating":"8.4"},{"id":"horimiya","title":"Horimiya","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2021,"parts":"2 ภาค","progress":["SS1: 13/13","SS2 The Missing Pieces: 6/13"],"total":"19/26 (73%)","rating":"8.2"},{"id":"dont-toy-with-me-miss-nagatoro","title":"Don't Toy with Me, Miss Nagatoro","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2021,"parts":"2 ภาค","progress":["SS1: 12/12","SS2: 3/12"],"total":"15/24 (63%)","rating":"7.7"},{"id":"kanojo-mo-kanojo","title":"Kanojo mo Kanojo","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2021,"parts":"2 ภาค","progress":["SS1: 2/12","SS2: --/12"],"total":"2/24 (8%)","rating":"6.8"},{"id":"komi-cant-communicate","title":"Komi Can't Communicate","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2021,"parts":"2 ภาค","progress":["SS1: 5/12","SS2: --/12"],"total":"5/24 (21%)","rating":"7.9"},{"id":"the-angel-next-door","title":"The Angel Next Door Spoils Me Rotten","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2023,"parts":"2 ภาค","progress":["SS1: 12/12","SS2: 10/12"],"total":"22/24 (92%)","rating":"8.1"},{"id":"tomo-chan-wa-onnanoko","title":"Tomo-chan wa Onnanoko!","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2023,"parts":"1 ภาค","progress":["SS1: 13/13"],"total":"13/13 (54%)","rating":"7.7"},{"id":"goukon-ni-ittara","title":"Goukon ni Ittara Onna ga Inakatta Hanashi","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","parts":"1 ภาค","progress":["SS1: 12/12"],"total":"12/12 (100%)","rating":"8.5"},{"id":"alya-sometimes-hides-her-feelings","title":"Alya Sometimes Hides Her Feelings in Russian","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2024,"parts":"1 ภาค","progress":["SS1: 12/12"],"total":"12/12 (100%)","rating":"7.5"},{"id":"kaoru-hana-wa-rin-to-saku","title":"Kaoru Hana wa Rin to Saku","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"1 ภาค","progress":["SS1: 13/13"],"total":"13/13 (100%)","rating":"8.5"},{"id":"uruwashi-no-yoi-no-tsuki","title":"Uruwashi no Yoi no Tsuki","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"1 ภาค","progress":["SS1: 12/12"],"total":"12/12 (100%)","rating":"7.5"},{"id":"blind-date-school-girl-crush","title":"A Blind Date with My School Girl Crush","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"1 ภาค","progress":["SS1: 7/12"],"total":"7/12 (58%)","rating":"7.1"},{"id":"please-put-them-on-takamine-san","title":"Please Put Them On, Takamine-san","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"1 ภาค","progress":["SS1: 2/12"],"total":"2/12 (17%)","rating":"7.3"},{"id":"mikadono-sanshimai","title":"Mikadono Sanshimai wa Angai, Choroi.","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"1 ภาค","progress":["SS1: --/12"],"total":"0/12 (0%)","rating":"7.6"},{"id":"witch-watch","title":"Witch Watch","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2025,"parts":"2 ภาค","progress":["SS1: 2/25","SS2: ยังไม่ฉาย"],"total":"2/25+ (8%)","rating":"6.8"},{"id":"class-de-2-banme","title":"Class de 2-banme ni Kawaii Onnanoko to Tomodachi ni Natta","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2026,"parts":"1 ภาค","progress":["SS1: 1/12"],"total":"1/12 (8%)","rating":"7.9"},{"id":"super-no-ura-de-yani-suu-futari","title":"Super no Ura de Yani Suu Futari","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2026,"parts":"1 ภาค","progress":["SS1: 9/12"],"total":"9/12 (75%)","rating":"-"},{"id":"kanan-sama-wa-akumade-choroi","title":"Kanan-sama wa Akumade Choroi","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2026,"parts":"2 ภาค","progress":["SS1: 0/12","SS2: ยังไม่ฉาย"],"total":"0/12+ (0%)","rating":"6.5"},{"id":"tenkou-saki-no-seiso-karen-na-bishoujo","title":"Tenkou-saki no Seiso Karen na Bishoujo ga","kind":"anime","category":"โรแมนติก & ชีวิตประจำวัน","year":2026,"parts":"1 ภาค","progress":["SS1: 9/12"],"total":"9/12 (75%)","rating":"7.3"},{"id":"solo-leveling-manga","title":"Solo Leveling","kind":"manga","category":"มังงะ","progress":["186/186 ตอน","สถานะ: อ่านจบแล้ว"],"total":"186/186 ตอน","rating":"8.8"}];
+
+/* ---------- เครื่องมือแปลงข้อมูล ---------- */
+function parseCountToken(tok){ return tok === "--" ? null : parseInt(tok, 10); }
+
+function parseSeasons(entry){
+  const seasons = [];
+  for (const line of (entry.progress || [])){
+    const text = String(line);
+    const m = text.match(/^(.*?)(--|\d+)\s*\/\s*(--|\d+)(.*)$/);
+    if (!m){
+      seasons.push({ label: text, watched: null, total: null, note: true });
+      continue;
+    }
+    let label = m[1].replace(/[:\s]+$/, "").trim();
+    if (!label) label = entry.kind === "manga" ? "ตอนทั้งหมด" : "ตอนทั้งหมด";
+    seasons.push({ label, watched: parseCountToken(m[2]) ?? 0, total: parseCountToken(m[3]) });
+  }
+  return seasons;
+}
+
+function parseEntryTotal(entry){
+  const raw = String(entry.total ?? "");
+  const m = raw.match(/^\s*(\d+)\s*\/\s*(\d+)(\+?)/);
+  const pctM = raw.match(/\((\d+(?:\.\d+)?)%\)/);
+  const annM = raw.match(/\(([^()]*)\)\s*$/);
+  return {
+    watched: m ? parseInt(m[1], 10) : 0,
+    denom: m ? parseInt(m[2], 10) : 0,
+    plus: m ? m[3] : "",
+    annotationPct: pctM ? parseFloat(pctM[1]) : null,
+    annotation: annM && !pctM ? annM[1].trim() : "",
+  };
+}
+
+function fmtWatchTime(minutes){
+  const h = Math.floor(minutes / 60), mm = minutes % 60;
+  return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}:00`;
+}
+function fmtWatchLong(minutes){
+  return `${Math.floor(minutes / 60)} ชม. ${minutes % 60} นาที`;
+}
+
+/* ---------- state: แก้ไขในเบราว์เซอร์ (localStorage) ---------- */
+const LS_OVERRIDES = "anivault_overrides_v1";
+const LS_ANILIST = "anivault_anilist_v1";
+const LS_AIRING = "anivault_airing_v1";
+const LS_PROFILE = "anivault_profile_v1";
+
+function loadJSON(key, fallback){
+  try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
+  catch { return fallback; }
+}
+function saveJSON(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+
+let overrides = loadJSON(LS_OVERRIDES, {});          // {id: {rating?, seasonsWatched?: {idx: n}}}
+let anilistCache = loadJSON(LS_ANILIST, {});          // {id: {aniId, romaji, native, cover}}
+let profileName = (loadJSON(LS_PROFILE, {}) || {}).name || "";
+
+function seasonWatched(entry, seasons, idx){
+  const ov = overrides[entry.id];
+  if (ov && ov.seasonsWatched && Object.prototype.hasOwnProperty.call(ov.seasonsWatched, idx)){
+    return ov.seasonsWatched[idx];
+  }
+  return seasons[idx].watched;
+}
+
+function enrichEntry(entry){
+  const seasons = parseSeasons(entry);
+  const total = parseEntryTotal(entry);
+  const ratingRaw = overrides[entry.id]?.rating ?? parseFloat(entry.rating);
+  const rating = Number.isFinite(ratingRaw) ? ratingRaw : null;
+
+  let delta = 0;
+  seasons.forEach((s, i) => {
+    if (s.total !== null || s.watched !== null){
+      delta += seasonWatched(entry, seasons, i) - (s.watched ?? 0);
+    }
+  });
+  const hasOverride = delta !== 0;
+  const watched = Math.max(0, total.watched + delta);
+  let percent = null;
+  if (total.denom > 0) percent = Math.round((watched / total.denom) * 100);
+  if (!hasOverride && total.annotationPct !== null) percent = Math.round(total.annotationPct);
+  if (percent !== null) percent = Math.max(0, Math.min(100, percent));
+
+  const status = percent === null ? "new" : percent >= 100 ? "finished" : percent > 0 ? "watching" : "new";
+
+  let currentIdx = -1;
+  seasons.forEach((s, i) => {
+    if (s.total === null) return;
+    const w = seasonWatched(entry, seasons, i);
+    if (w > 0 && w < s.total) currentIdx = i;
+  });
+  if (currentIdx === -1){
+    const idx = seasons.findIndex((s, i) => s.total !== null && seasonWatched(entry, seasons, i) < s.total);
+    if (idx !== -1 && watched > 0) currentIdx = idx;
+  }
+
+  return {
+    raw: entry, id: entry.id, title: entry.title ?? "(ไม่มีชื่อ)",
+    kind: entry.kind, category: entry.category || "อื่น ๆ", year: entry.year || "",
+    parts: entry.parts || "", rating,
+    seasons: seasons.map((s, i) => ({ ...s, _idx: i, watchedNow: s.note ? null : seasonWatched(entry, seasons, i) })),
+    totalWatched: watched, denom: total.denom, plus: total.plus,
+    annotation: total.annotation, percent, status,
+    currentIdx,
+    watchMinutes: watched * 24,
+    cover: entry.cover_image || "",
+    ani: anilistCache[entry.id] || null,
+  };
+}
+
+let ENTRIES = RAW_DATA.map(enrichEntry);
+function refreshEntries(){ ENTRIES = RAW_DATA.map(enrichEntry); }
+
+function setSeasonWatched(entryId, seasonIdx, value){
+  const e = ENTRIES.find((x) => x.id === entryId);
+  if (!e) return;
+  const season = e.seasons[seasonIdx];
+  if (!season || season.note) return;
+  let v = Math.max(0, parseInt(value, 10) || 0);
+  if (season.total !== null) v = Math.min(v, season.total);
+  if (!overrides[entryId]) overrides[entryId] = {};
+  if (!overrides[entryId].seasonsWatched) overrides[entryId].seasonsWatched = {};
+  overrides[entryId].seasonsWatched[seasonIdx] = v;
+  saveJSON(LS_OVERRIDES, overrides);
+  refreshEntries();
+}
+
+function bumpEpisode(entryId, deltaN){
+  const e = ENTRIES.find((x) => x.id === entryId);
+  if (!e || e.currentIdx < 0) return;
+  const season = e.seasons[e.currentIdx];
+  setSeasonWatched(entryId, season._idx, (season.watchedNow ?? 0) + deltaN);
+}
+
+/* ---------- ตัวกรอง/เรียง ---------- */
+const els = {};
+let activeCategory = "";
+let sortMode = "default";
+
+function visibleEntries(){
+  const q = (els.q?.value || "").trim().toLocaleLowerCase("th");
+  let list = ENTRIES.filter((e) => {
+    if (activeCategory && e.category !== activeCategory) return false;
+    if (q){
+      const hay = `${e.title} ${e.ani?.romaji ?? ""} ${e.ani?.native ?? ""}`.toLocaleLowerCase("th");
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const by = {
+    "rating": (a, b) => (b.rating ?? -1) - (a.rating ?? -1),
+    "progress-desc": (a, b) => (b.percent ?? -1) - (a.percent ?? -1),
+    "progress-asc": (a, b) => (a.percent ?? 101) - (b.percent ?? 101),
+    "year-desc": (a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0),
+    "year-asc": (a, b) => (parseInt(a.year, 10) || 0) - (parseInt(b.year, 10) || 0),
+    "title": (a, b) => a.title.localeCompare(b.title, "th"),
+  }[sortMode];
+  if (by) list = [...list].sort(by);
+  return list;
+}
+
+/* ---------- การแสดงผล ---------- */
+function genreIcon(category){
+  if (/แฟนตาซี|แอ็กชัน/.test(category)) return "⚔️";
+  if (/โรแมนติก/.test(category)) return "💘";
+  if (/อาหาร/.test(category)) return "🍳";
+  if (/กีฬา/.test(category)) return "⚽";
+  if (/มังงะ/.test(category)) return "📖";
+  return "📂";
+}
+function statusBadge(e){
+  if (e.status === "finished") return ["จบแล้ว", "fin"];
+  if (e.status === "watching") return ["กำลังดู/อ่าน", "watch"];
+  return ["ยังไม่เริ่ม", "new"];
+}
+function seasonStatusText(s){
+  if (s.note) return "";
+  if (s.total === null) return s.watchedNow > 0 ? `ดูถึงตอนที่ ${s.watchedNow + 1}` : "";
+  if (s.watchedNow >= s.total) return "ดูจบแล้ว";
+  if (s.watchedNow === 0) return "ยังไม่เริ่มดู";
+  return `ดูถึงตอนที่ ${s.watchedNow + 1}`;
+}
+function seasonPercent(s){
+  if (s.note || s.total === null || s.total <= 0) return null;
+  return Math.max(0, Math.min(100, Math.round(((s.watchedNow ?? 0) / s.total) * 100)));
+}
+
+function coverBox(e, big){
+  const box = document.createElement("div");
+  box.className = big ? "spcover" : "cover";
+  const url = e.ani?.cover || e.cover;
+  if (url && /^https?:\/\//.test(url)){
+    const img = document.createElement("img");
+    img.src = url; img.alt = e.title; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => { img.remove(); box.textContent = e.kind === "manga" ? "📖" : "📺"; }, { once: true });
+    box.append(img);
+  } else {
+    box.textContent = e.kind === "manga" ? "📖" : "📺";
+  }
+  box.dataset.entryId = e.id;
+  return box;
+}
+
+function renderStats(){
+  const finished = ENTRIES.filter((e) => e.status === "finished").length;
+  const watching = ENTRIES.filter((e) => e.status === "watching").length;
+  const notStarted = ENTRIES.filter((e) => e.status === "new").length;
+  const minutes = ENTRIES.reduce((a, e) => a + e.watchMinutes, 0);
+  const rated = ENTRIES.filter((e) => e.rating !== null);
+  const avg = rated.length ? (rated.reduce((a, e) => a + e.rating, 0) / rated.length).toFixed(2).replace(/0$/, "") : "-";
+  const stats = [
+    ["เรื่องทั้งหมด", `${ENTRIES.length} เรื่อง`, ""],
+    ["จบแล้ว", `${finished} เรื่อง`, "green"],
+    ["กำลังดู/อ่าน", `${watching} เรื่อง`, "purple"],
+    ["ยังไม่เริ่ม", `${notStarted} เรื่อง`, ""],
+    ["เวลาที่ดู", fmtWatchLong(minutes), "amber"],
+    ["คะแนนเฉลี่ย", `${avg}/10`, "amber"],
+  ];
+  els.stats.textContent = "";
+  for (const [label, value, cls] of stats){
+    const chip = document.createElement("div");
+    chip.className = "chipstat";
+    const b = document.createElement("b"); b.className = cls; b.textContent = value;
+    chip.append(b, document.createTextNode(label));
+    els.stats.append(chip);
+  }
+}
+
+function renderContinue(){
+  const items = ENTRIES
+    .filter((e) => e.percent !== null && e.percent > 0 && e.percent < 100)
+    .sort((a, b) => b.percent - a.percent || (a.denom - a.totalWatched) - (b.denom - b.totalWatched));
+  els.continueCnt.textContent = `${items.length} เรื่อง`;
+  els.continueList.textContent = "";
+  for (const e of items){
+    const row = document.createElement("div");
+    row.className = "contitem";
+
+    const cur = e.currentIdx >= 0 ? e.seasons[e.currentIdx] : null;
+    const left = e.denom > 0 ? Math.max(0, e.denom - e.totalWatched) : null;
+
+    const info = document.createElement("div");
+    info.style.minWidth = "0"; info.style.flex = "1";
+    const t = document.createElement("div");
+    t.className = "ctitle"; t.textContent = e.title;
+    t.addEventListener("click", () => openDetail(e.id));
+    const meta = document.createElement("div");
+    meta.className = "cmeta";
+    const curText = cur ? `ค้างที่ ${cur.label}${cur.watchedNow > 0 ? ` — ตอนที่ ${cur.watchedNow + 1}` : ""}` : "";
+    meta.textContent = `${e.totalWatched}/${e.denom}${e.plus} · ${e.percent}%${left !== null ? ` · เหลือ ${left} ตอน` : ""}${curText ? " · " + curText : ""}`;
+    info.append(t, meta);
+
+    const bar = document.createElement("div");
+    bar.className = "cbar";
+    const fill = document.createElement("i");
+    fill.style.width = `${e.percent}%`;
+    bar.append(fill);
+
+    const plus = document.createElement("button");
+    plus.type = "button"; plus.className = "plus1"; plus.textContent = "+1";
+    plus.title = "เพิ่มความคืบหน้า 1 ตอน";
+    plus.addEventListener("click", () => { bumpEpisode(e.id, 1); renderAll(); });
+
+    row.append(info, bar, plus);
+    els.continueList.append(row);
+  }
+}
+
+function seasonRow(e, s){
+  const row = document.createElement("div");
+  row.className = "srow" + (s.note ? " note" : "") + (!s.note && seasonPercent(s) === 100 ? " done" : "");
+
+  if (s.note){
+    row.textContent = s.label;
+    return row;
+  }
+  const line = document.createElement("div");
+  line.className = "sline";
+  const nm = document.createElement("span");
+  nm.className = "nm";
+  nm.textContent = s.label;
+  if (s._idx === e.currentIdx && (s.watchedNow ?? 0) > 0){
+    const act = document.createElement("span");
+    act.className = "act"; act.textContent = " · กำลังดู";
+    nm.append(act);
+  }
+  const cnt = document.createElement("span");
+  cnt.className = "cnt";
+  cnt.textContent = `${s.watchedNow > 0 ? s.watchedNow : "--"}/${s.total === null ? "--" : s.total}`;
+  const st = document.createElement("span");
+  st.className = "st";
+  const pct = seasonPercent(s);
+  st.textContent = `${seasonStatusText(s)}${pct !== null ? ` ${pct}%` : ""}`.trim();
+  line.append(nm, st, cnt);
+  row.append(line);
+
+  if (pct !== null){
+    const bar = document.createElement("div");
+    bar.className = "sbar";
+    const fill = document.createElement("i");
+    fill.style.width = `${pct}%`;
+    bar.append(fill);
+    row.append(bar);
+  }
+  return row;
+}
+
+function cardElement(e){
+  const card = document.createElement("article");
+  card.className = "card";
+  card.addEventListener("click", () => openDetail(e.id));
+
+  card.append(coverBox(e, false));
+  const body = document.createElement("div");
+  body.className = "cbody";
+
+  const title = document.createElement("div");
+  title.className = "ctitle2";
+  title.textContent = e.title;
+  if (e.year){
+    const yr = document.createElement("span");
+    yr.className = "yr"; yr.textContent = e.year;
+    title.append(yr);
+  }
+  body.append(title);
+
+  const [badgeText, badgeCls] = statusBadge(e);
+  const badges = document.createElement("div");
+  badges.className = "genre";
+  badges.textContent = `${genreIcon(e.category)} ${e.category} `;
+  const bd = document.createElement("span");
+  bd.className = `badge ${badgeCls}`; bd.textContent = badgeText;
+  badges.append(bd);
+  body.append(badges);
+
+  const altText = [e.ani?.romaji, e.ani?.native].filter(Boolean).filter((v) => v !== e.title).join(" · ");
+  if (altText){
+    const alt = document.createElement("div");
+    alt.className = "alt"; alt.textContent = `▸ ${altText}`;
+    body.append(alt);
+  }
+
+  const rate = document.createElement("div");
+  rate.className = "rate";
+  rate.textContent = e.rating !== null ? `★ ${e.rating}` : "★ -";
+  body.append(rate);
+
+  if (e.parts){
+    const parts = document.createElement("div");
+    parts.className = "added"; parts.textContent = e.parts;
+    body.append(parts);
+  }
+
+  const seasons = document.createElement("div");
+  seasons.className = "seasons";
+  for (const s of e.seasons) seasons.append(seasonRow(e, s));
+  body.append(seasons);
+
+  const tot = document.createElement("div");
+  tot.className = "totline";
+  const t1 = document.createElement("span");
+  t1.className = "tot"; t1.textContent = `รวมทั้งเรื่อง: ${e.totalWatched}/${e.denom}${e.plus}`;
+  tot.append(t1);
+  if (e.percent !== null){
+    const p = document.createElement("span");
+    p.className = "pct"; p.textContent = `${e.percent}%`;
+    tot.append(p);
+  }
+  if (e.annotation){
+    const a = document.createElement("span");
+    a.className = "added"; a.textContent = `(${e.annotation})`;
+    tot.append(a);
+  }
+  const wt = document.createElement("span");
+  wt.className = "wt"; wt.textContent = `เวลาที่ดูทั้งหมด: ${fmtWatchTime(e.watchMinutes)}`;
+  tot.append(wt);
+  body.append(tot);
+
+  const hint = document.createElement("div");
+  hint.className = "hint"; hint.textContent = "คลิกการ์ดเพื่อดูรายละเอียด · แก้ไข";
+  body.append(hint);
+
+  card.append(body);
+  return card;
+}
+
+function renderCats(){
+  const items = visibleEntries();
+  const groups = new Map();
+  for (const e of items){
+    if (!groups.has(e.category)) groups.set(e.category, []);
+    groups.get(e.category).push(e);
+  }
+  els.cats.textContent = "";
+  for (const [cat, list] of groups){
+    const h = document.createElement("h2");
+    h.className = "secttl";
+    h.textContent = `📂 แนว ${cat}`;
+    const cnt = document.createElement("span");
+    cnt.className = "cnt"; cnt.textContent = `${list.length} เรื่อง`;
+    h.append(cnt);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const e of list) grid.append(cardElement(e));
+    els.cats.append(h, grid);
+  }
+  els.empty.classList.toggle("hidden", items.length !== 0);
+}
+
+function renderCatChips(){
+  const cats = [...new Set(ENTRIES.map((e) => e.category))];
+  els.catchips.textContent = "";
+  const all = document.createElement("button");
+  all.type = "button"; all.className = "catchip" + (activeCategory === "" ? " on" : "");
+  all.textContent = "🏷️ ทั้งหมด";
+  all.addEventListener("click", () => { activeCategory = ""; renderCatChips(); renderCats(); });
+  els.catchips.append(all);
+  for (const cat of cats){
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "catchip" + (activeCategory === cat ? " on" : "");
+    chip.textContent = `${genreIcon(cat)} ${cat}`;
+    chip.addEventListener("click", () => { activeCategory = cat; renderCatChips(); renderCats(); });
+    els.catchips.append(chip);
+  }
+}
+
+function renderAll(){
+  renderStats();
+  renderContinue();
+  renderCats();
+}
+
+/* ---------- หน้ารายละเอียด ---------- */
+function openDetail(entryId){
+  const e = ENTRIES.find((x) => x.id === entryId);
+  if (!e) return;
+  els.mainView.classList.add("hidden");
+  els.profileView.classList.add("hidden");
+  els.spage.classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+
+  const root = els.spage;
+  root.textContent = "";
+
+  const back = document.createElement("button");
+  back.type = "button"; back.className = "backbtn"; back.textContent = "← กลับไปหน้ารายการ";
+  back.addEventListener("click", closeDetail);
+  root.append(back);
+
+  const head = document.createElement("div");
+  head.className = "sphead";
+  head.append(coverBox(e, true));
+
+  const info = document.createElement("div");
+  info.className = "spinfo";
+  const h2 = document.createElement("h2");
+  h2.textContent = `${e.title}${e.year ? ` (${e.year})` : ""}`;
+  info.append(h2);
+
+  const altText = [e.ani?.romaji, e.ani?.native].filter(Boolean).filter((v) => v !== e.title).join(" · ");
+  if (altText){
+    const alt = document.createElement("div");
+    alt.className = "alt"; alt.style.fontSize = "12.5px"; alt.textContent = `▸ ${altText}`;
+    info.append(alt);
+  }
+
+  const meta = document.createElement("div");
+  meta.className = "spmeta2";
+  const [badgeText, badgeCls] = statusBadge(e);
+  const bd = document.createElement("span");
+  bd.className = `badge ${badgeCls}`; bd.textContent = badgeText;
+  meta.append(bd);
+  const genre = document.createElement("span");
+  genre.className = "badge"; genre.textContent = `${genreIcon(e.category)} ${e.category}`;
+  meta.append(genre);
+  if (e.parts){
+    const pb = document.createElement("span");
+    pb.className = "badge new"; pb.textContent = e.parts;
+    meta.append(pb);
+  }
+  info.append(meta);
+
+  const tot = document.createElement("div");
+  tot.className = "totline"; tot.style.marginTop = "10px";
+  const t1 = document.createElement("span");
+  t1.className = "tot"; t1.textContent = `รวมทั้งเรื่อง: ${e.totalWatched}/${e.denom}${e.plus}`;
+  tot.append(t1);
+  if (e.percent !== null){
+    const p = document.createElement("span");
+    p.className = "pct"; p.textContent = `${e.percent}%`;
+    tot.append(p);
+  }
+  const wt = document.createElement("span");
+  wt.className = "wt"; wt.textContent = `เวลาที่ดูทั้งหมด: ${fmtWatchTime(e.watchMinutes)}`;
+  tot.append(wt);
+  info.append(tot);
+
+  const rateEdit = document.createElement("div");
+  rateEdit.className = "rateedit";
+  const rl = document.createElement("label");
+  rl.textContent = "คะแนนของฉัน (0–10): ";
+  const ri = document.createElement("input");
+  ri.type = "number"; ri.min = "0"; ri.max = "10"; ri.step = "0.1";
+  ri.value = e.rating ?? "";
+  ri.placeholder = "-";
+  ri.addEventListener("change", () => {
+    const v = parseFloat(ri.value);
+    if (!overrides[e.id]) overrides[e.id] = {};
+    overrides[e.id].rating = Number.isFinite(v) ? v : null;
+    saveJSON(LS_OVERRIDES, overrides);
+    refreshEntries();
+    openDetail(e.id);
+  });
+  rl.append(ri);
+  rateEdit.append(rl);
+  info.append(rateEdit);
+
+  head.append(info);
+  root.append(head);
+
+  const gh = document.createElement("div");
+  gh.className = "spgroup";
+  gh.textContent = "ความคืบหน้า";
+  const cnt = document.createElement("span");
+  cnt.className = "cnt"; cnt.textContent = `${e.seasons.filter((s) => !s.note).length} ช่วง`;
+  gh.append(cnt);
+  root.append(gh);
+
+  const sub = document.createElement("div");
+  sub.className = "spsub";
+  sub.textContent = "กด −1 / +1 หรือพิมพ์จำนวนตอนที่ดูแล้วในแต่ละช่วง ระบบจำไว้ในเบราว์เซอร์นี้";
+  root.append(sub);
+
+  const seasonsBox = document.createElement("div");
+  seasonsBox.className = "seasons";
+  for (const s of e.seasons){
+    const row = seasonRow(e, s);
+    if (!s.note){
+      const ctrl = document.createElement("div");
+      ctrl.className = "epctrl";
+      const lbl = document.createElement("span");
+      lbl.className = "lbl"; lbl.textContent = "ดูแล้ว:";
+      const minus = document.createElement("button");
+      minus.type = "button"; minus.textContent = "−1";
+      minus.addEventListener("click", () => { setSeasonWatched(e.id, s._idx, (s.watchedNow ?? 0) - 1); openDetail(e.id); });
+      const inp = document.createElement("input");
+      inp.type = "number"; inp.min = "0";
+      if (s.total !== null) inp.max = s.total;
+      inp.value = s.watchedNow ?? 0;
+      inp.setAttribute("aria-label", `จำนวนตอนที่ดูแล้วของ ${s.label}`);
+      inp.addEventListener("change", () => { setSeasonWatched(e.id, s._idx, inp.value); openDetail(e.id); });
+      const plus = document.createElement("button");
+      plus.type = "button"; plus.textContent = "+1";
+      plus.addEventListener("click", () => { setSeasonWatched(e.id, s._idx, (s.watchedNow ?? 0) + 1); openDetail(e.id); });
+      ctrl.append(lbl, minus, inp, plus);
+      row.append(ctrl);
+    }
+    seasonsBox.append(row);
+  }
+  root.append(seasonsBox);
+}
+
+function closeDetail(){
+  els.spage.classList.add("hidden");
+  els.mainView.classList.remove("hidden");
+  renderAll();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- หน้าโปรไฟล์ ---------- */
+function openProfile(){
+  els.mainView.classList.add("hidden");
+  els.spage.classList.add("hidden");
+  els.profileView.classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+
+  const root = els.profileView;
+  root.textContent = "";
+
+  const back = document.createElement("button");
+  back.type = "button"; back.className = "backbtn"; back.textContent = "← กลับไปหน้ารายการ";
+  back.addEventListener("click", closeProfile);
+  root.append(back);
+
+  const head = document.createElement("div");
+  head.className = "phead";
+
+  const avatar = document.createElement("div");
+  avatar.className = "pavatar";
+  const firstCover = ENTRIES.find((x) => (x.ani?.cover || x.cover)) ;
+  const coverUrl = firstCover?.ani?.cover || firstCover?.cover || "";
+  if (/^https?:\/\//.test(coverUrl)){
+    const img = document.createElement("img");
+    img.src = coverUrl; img.alt = ""; img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => { img.remove(); avatar.textContent = "📺"; }, { once: true });
+    avatar.append(img);
+  } else avatar.textContent = "📺";
+
+  const pinfo = document.createElement("div");
+  pinfo.className = "pinfo";
+  const pname = document.createElement("div");
+  pname.className = "pname";
+  const pb = document.createElement("b");
+  pb.textContent = profileName || "เจ้าของ AniVault";
+  pname.append(pb);
+  pinfo.append(pname);
+
+  const pform = document.createElement("div");
+  pform.className = "pform";
+  const nameInput = document.createElement("input");
+  nameInput.type = "text"; nameInput.placeholder = "ชื่อที่แสดง…"; nameInput.value = profileName;
+  nameInput.setAttribute("aria-label", "ชื่อที่แสดง");
+  const saveBtn = document.createElement("button");
+  saveBtn.type = "button"; saveBtn.textContent = "บันทึกชื่อ";
+  saveBtn.addEventListener("click", () => {
+    profileName = nameInput.value.trim();
+    saveJSON(LS_PROFILE, { name: profileName });
+    openProfile();
+  });
+  pform.append(nameInput, saveBtn);
+  pinfo.append(pform);
+
+  head.append(avatar, pinfo);
+  root.append(head);
+
+  function topList(title, items, valueFn){
+    const sec = document.createElement("div");
+    sec.className = "psec"; sec.textContent = title;
+    const list = document.createElement("div");
+    list.className = "toplist";
+    items.slice(0, 5).forEach((e, i) => {
+      const row = document.createElement("div");
+      row.className = "topitem";
+      const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = `${i + 1}`;
+      const nm = document.createElement("b"); nm.textContent = e.title;
+      const val = document.createElement("span"); val.className = "val"; val.textContent = valueFn(e);
+      row.append(rk, nm, val);
+      row.addEventListener("click", () => openDetail(e.id));
+      list.append(row);
+    });
+    root.append(sec, list);
+  }
+
+  topList("★ คะแนนสูงสุด", [...ENTRIES].filter((e) => e.rating !== null).sort((a, b) => b.rating - a.rating), (e) => `★ ${e.rating}`);
+  topList("⏱ เวลาที่ดูมากที่สุด", [...ENTRIES].sort((a, b) => b.watchMinutes - a.watchMinutes), (e) => fmtWatchLong(e.watchMinutes));
+  topList("📺 ดูต่อใกล้จบที่สุด", ENTRIES.filter((e) => e.percent !== null && e.percent > 0 && e.percent < 100).sort((a, b) => b.percent - a.percent), (e) => `${e.percent}%`);
+
+  const sec = document.createElement("div");
+  sec.className = "psec"; sec.textContent = "📂 จำนวนเรื่องตามแนว";
+  const bars = document.createElement("div");
+  bars.className = "catbars";
+  const counts = new Map();
+  for (const e of ENTRIES) counts.set(e.category, (counts.get(e.category) || 0) + 1);
+  const max = Math.max(1, ...counts.values());
+  for (const [cat, n] of counts){
+    const row = document.createElement("div");
+    row.className = "catbar";
+    const nm = document.createElement("span"); nm.textContent = `${genreIcon(cat)} ${cat}`;
+    const tr = document.createElement("div"); tr.className = "tr";
+    const fill = document.createElement("i"); fill.style.width = `${Math.round((n / max) * 100)}%`;
+    tr.append(fill);
+    const num = document.createElement("span"); num.textContent = `${n}`;
+    row.append(nm, tr, num);
+    bars.append(row);
+  }
+  root.append(sec, bars);
+
+  const reset = document.createElement("button");
+  reset.type = "button"; reset.className = "danger"; reset.textContent = "ล้างการแก้ไขในเบราว์เซอร์นี้ (คืนค่าตามข้อมูลเดิม)";
+  reset.addEventListener("click", () => {
+    if (!confirm("ล้างความคืบหน้า/คะแนนที่แก้ไว้ในเบราว์เซอร์นี้ทั้งหมด?")) return;
+    overrides = {}; saveJSON(LS_OVERRIDES, overrides);
+    profileName = ""; saveJSON(LS_PROFILE, { name: "" });
+    refreshEntries();
+    openProfile();
+  });
+  root.append(reset);
+}
+
+function closeProfile(){
+  els.profileView.classList.add("hidden");
+  els.mainView.classList.remove("hidden");
+  renderAll();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- AniList: ปก + ชื่อสำรอง + ตารางตอนใหม่ ---------- */
+const ANILIST_URL = "https://graphql.anilist.co";
+async function anilistPost(query, variables){
+  const res = await fetch(ANILIST_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+  return res.json();
+}
+
+let enrichPromise = null;
+async function enrichCovers(){
+  if (enrichPromise) return enrichPromise;
+  enrichPromise = (async () => {
+    const query = `query ($s: String, $t: MediaType) { Media(search: $s, type: $t, sort: SEARCH_MATCH) { id title { romaji native english } coverImage { large } } }`;
+    for (const e of ENTRIES){
+      if (anilistCache[e.id]?.cover) continue;
+      try {
+        const json = await anilistPost(query, { s: e.title, t: e.kind === "manga" ? "MANGA" : "ANIME" });
+        const m = json?.data?.Media;
+        if (m){
+          anilistCache[e.id] = {
+            aniId: m.id,
+            romaji: m.title?.romaji || "",
+            native: m.title?.native || "",
+            cover: m.coverImage?.large || "",
+          };
+          saveJSON(LS_ANILIST, anilistCache);
+        }
+      } catch { /* ออฟไลน์/เรตสกัด: ข้ามเรื่องนี้ไป */ }
+      await new Promise((r) => setTimeout(r, 220));
+    }
+    refreshEntries();
+    renderAll();
+  })();
+  return enrichPromise;
+}
+
+function renderAiring(rows, fromCache){
+  els.airingList.textContent = "";
+  els.airingCnt.textContent = rows.length ? `${rows.length} ตอน` : "";
+  if (!rows.length){
+    els.airingNote.textContent = fromCache
+      ? "ไม่มีตอนใหม่ใน 7 วันนี้ · จาก AniList"
+      : "ยังไม่เคยดึงข้อมูล · จาก AniList";
+    return;
+  }
+  els.airingNote.textContent = fromCache
+    ? "ข้อมูลจากการอัปเดตล่าสุด (จำไว้ 6 ชม. ไม่ดึงซ้ำทุกครั้ง) · จาก AniList"
+    : "กด 🔄 อัปเดตตารางฉาย เพื่อดึงข้อมูลตอนใหม่ของเรื่องที่กำลังดูจาก AniList (ต้องต่อเน็ต · ระบบจะจำไว้ 6 ชม. ไม่ดึงซ้ำทุกครั้ง)";
+  for (const r of rows){
+    const row = document.createElement("div");
+    row.className = "airitem";
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = new Date(r.airingAt * 1000).toLocaleString("th-TH", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const ep = document.createElement("span");
+    ep.className = "ep"; ep.textContent = `EP${r.episode}`;
+    const t = document.createElement("span");
+    t.textContent = r.title;
+    row.append(when, ep, t);
+    els.airingList.append(row);
+  }
+}
+
+async function updateAiring(force){
+  const cache = loadJSON(LS_AIRING, null);
+  const fresh = cache && (Date.now() - cache.ts < 6 * 60 * 60 * 1000);
+  if (cache && fresh && !force){ renderAiring(cache.rows, true); return; }
+
+  els.airingBtn.disabled = true;
+  els.airingBtn.textContent = "⏳ กำลังดึงข้อมูล…";
+  try {
+    await enrichCovers();
+    const watching = ENTRIES.filter((e) => e.kind === "anime" && e.status === "watching");
+    const ids = watching.map((e) => anilistCache[e.id]?.aniId).filter(Boolean);
+    if (!ids.length) throw new Error("no-ids");
+    const now = Math.floor(Date.now() / 1000);
+    const week = now + 7 * 24 * 3600;
+    const query = `query ($from: Int, $to: Int, $ids: [Int]) { Page(page: 1, perPage: 50) { airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, mediaId_in: $ids, sort: TIME) { airingAt episode media { title { english romaji } } } } }`;
+    const json = await anilistPost(query, { from: now, to: week, ids });
+    const byAniId = new Map(watching.map((e) => [anilistCache[e.id]?.aniId, e.title]));
+    const rows = (json?.data?.Page?.airingSchedules || [])
+      .map((n) => ({
+        airingAt: n.airingAt,
+        episode: n.episode,
+        title: byAniId.get(n.media?.id) || n.media?.title?.english || n.media?.title?.romaji || "",
+      }))
+      .filter((r) => r.title)
+      .sort((a, b) => a.airingAt - b.airingAt);
+    saveJSON(LS_AIRING, { ts: Date.now(), rows });
+    renderAiring(rows, false);
+  } catch {
+    els.airingNote.textContent = "ดึงข้อมูลตารางฉายไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต) · จาก AniList";
+    if (cache?.rows?.length) renderAiring(cache.rows, true);
+  } finally {
+    els.airingBtn.disabled = false;
+    els.airingBtn.textContent = "🔄 อัปเดตตารางฉาย";
+  }
+}
+
+/* ---------- เริ่มต้น ---------- */
+els.q = document.getElementById("q");
+els.sort = document.getElementById("sort");
+els.stats = document.getElementById("stats");
+els.catchips = document.getElementById("catchips");
+els.continueList = document.getElementById("continueList");
+els.continueCnt = document.getElementById("continueCnt");
+els.airingList = document.getElementById("airingList");
+els.airingNote = document.getElementById("airingNote");
+els.airingCnt = document.getElementById("airingCnt");
+els.airingBtn = document.getElementById("airingBtn");
+els.cats = document.getElementById("cats");
+els.empty = document.getElementById("empty");
+els.mainView = document.getElementById("mainView");
+els.spage = document.getElementById("spage");
+els.profileView = document.getElementById("profile");
+
+els.q.addEventListener("input", renderCats);
+els.sort.addEventListener("change", () => { sortMode = els.sort.value; renderCats(); });
+els.airingBtn.addEventListener("click", () => updateAiring(true));
+document.getElementById("logoBtn").addEventListener("click", openProfile);
+
+renderCatChips();
+renderAll();
+
+// ตารางฉาย: ใช้แคชถ้ายังสด ไม่สดปล่อยไว้ให้ผู้ใช้กดอัปเดตเองก่อน (AniList ต้องต่อเน็ต)
+{
+  const cache = loadJSON(LS_AIRING, null);
+  if (cache?.rows) renderAiring(cache.rows, true);
+}
+// ปกจาก AniList: โหลดเงียบ ๆ หลังแสดงหน้าแรกแล้ว
+enrichCovers();
+</script>
+</body>
+</html>
