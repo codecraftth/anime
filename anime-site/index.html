@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anime Notebook — รายการอนิเมะและมังงะของฉัน (อ่านอย่างเดียว)">
+  <title>Anime Notebook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1>📚 Anime Notebook</h1>
+    <p class="subtitle">รายการอนิเมะและมังงะของฉัน · เวอร์ชันอ่านอย่างเดียว</p>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="เครื่องมือค้นหาและกรอง">
+      <label class="field grow">
+        <span>ค้นหา</span>
+        <input id="q" type="search" placeholder="พิมพ์ชื่อเรื่อง…" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>หมวดหมู่</span>
+        <select id="category"><option value="">ทั้งหมด</option></select>
+      </label>
+      <label class="field">
+        <span>ประเภท</span>
+        <select id="kind">
+          <option value="">ทั้งหมด</option>
+          <option value="anime">อนิเมะ</option>
+          <option value="manga">มังงะ</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="count" id="resultCount" aria-live="polite">กำลังโหลดรายการ…</p>
+    <section class="grid" id="list" aria-label="รายการ"></section>
+    <p class="empty" id="empty" hidden>ไม่พบเรื่องที่ตรงกับตัวกรอง</p>
+    <p class="error" id="error" hidden></p>
+  </main>
+
+  <footer>
+    <p>ข้อมูลจาก <code>data/watchlist.json</code> · หน้า static สำหรับดูอย่างเดียว
+    ส่วนแอปเต็มที่แก้ไขได้คือ Streamlit (<code>app.py</code>)</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
