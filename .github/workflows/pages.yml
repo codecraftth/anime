@@ -1,18 +1,25 @@
-name: Deploy Anime Notebook to GitHub Pages
+name: Retire Anime Notebook site
 
-# Publishes the static Anime Notebook viewer (anime-site/) to GitHub Pages.
-# Site URL: https://codecraftth.github.io/anime/
-# (repo name is the subpath; all site paths are relative so this works)
+# Retirement deploy: the owner asked to remove the site served at
+# https://codecraftth.github.io/anime/ (only this repo's Pages site;
+# the separate codecraftth/codecraft site is untouched).
 #
-# This repo is the Anime Notebook only. The viewer is static/read-only;
-# the editable Streamlit app in app.py does not run on GitHub Pages.
+# This workflow intentionally publishes ONLY a 404.html placeholder
+# (no index.html), so https://codecraftth.github.io/anime/ returns
+# 404 and the old viewer is no longer reachable. The viewer code in
+# anime-site/ and the Streamlit app in app.py stay in the repo; they
+# are simply not deployed anymore.
+#
+# To fully remove the Pages assignment itself, a repo admin must
+# disable GitHub Pages for this repo in Settings > Pages
+# (Source: Deploy from a branch, branch: None, Save) — automation
+# tokens cannot perform that step. Once that is done, this workflow
+# file can be deleted.
 
 on:
   push:
     branches: [main]
     paths:
-      - 'anime-site/**'
-      - 'data/watchlist.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -34,11 +41,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Assemble site
+      - name: Assemble retirement site
         run: |
-          mkdir -p _site/data
-          cp anime-site/index.html anime-site/style.css anime-site/app.js _site/
-          cp data/watchlist.json _site/data/watchlist.json
+          mkdir -p _site
+          printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>404</title>\n</head>\n<body>\n<h1>404</h1>\n<p>This site has been removed.</p>\n</body>\n</html>\n' > _site/404.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

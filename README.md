@@ -29,11 +29,14 @@ The supplied list is stored in `data/watchlist.json` and remains on the local ma
 
 ## Static page (GitHub Pages)
 
-A read-only static viewer in `anime-site/` is published at
-https://codecraftth.github.io/anime/ (search/filter/browse only).
-The full editable app remains
-the Streamlit app in `app.py`; GitHub Pages serves static files
-only, so editing/publishing is not available on the static page.
+Retired at the owner's request: https://codecraftth.github.io/anime/
+no longer serves the read-only static viewer in `anime-site/`
+and now returns 404 (only a placeholder `404.html` is published
+by `.github/workflows/pages.yml`). The viewer code and the
+Streamlit app in `app.py` remain in this repo but are not
+deployed. To fully remove the Pages assignment, a repo admin
+disables GitHub Pages in Settings > Pages (Source: Deploy from
+a branch, branch: None, Save).
 
 ## Share as read-only
 
