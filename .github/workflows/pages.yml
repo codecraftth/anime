@@ -1,7 +1,8 @@
 name: Deploy AniVault to GitHub Pages
 
-# Publishes the AniVault static page (anivault/index.html, watchlist
-# data embedded in the file) to GitHub Pages.
+# Publishes the AniVault static page (anivault/: index.html + styles.css
+# + app.js + data.js, where data.js is a generated copy of the watchlist)
+# to GitHub Pages.
 # Site URL: https://codecraftth.github.io/anime/
 # (repo name is the subpath; all site paths are relative so this works)
 #
@@ -38,7 +39,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp anivault/index.html _site/index.html
+          cp anivault/index.html anivault/styles.css anivault/app.js anivault/data.js _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
