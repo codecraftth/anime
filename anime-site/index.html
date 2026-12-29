@@ -3,19 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Anime Notebook — รายการอนิเมะและมังงะของฉัน (อ่านอย่างเดียว)">
-  <title>Anime Notebook</title>
+  <meta name="description" content="Anime Notebook — สมุดโน้ตเก็บอนิเมะและมังงะส่วนตัว เพิ่ม แก้ไข ลบ ได้เลย">
+  <title>Anime Notebook · สมุดโน้ตอนิเมะ</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="hero">
-    <h1>📚 Anime Notebook</h1>
-    <p class="subtitle">รายการอนิเมะและมังงะของฉัน · เวอร์ชันอ่านอย่างเดียว</p>
+    <div class="hero-row">
+      <div>
+        <h1>📚 สมุดโน้ตอนิเมะ</h1>
+        <p class="subtitle">รวมอนิเมะและมังงะของฉัน · เพิ่ม แก้ไข ลบ ได้เลย</p>
+      </div>
+      <button id="addBtn" class="btn btn-primary" type="button">＋ เพิ่มเรื่องใหม่</button>
+    </div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </header>
 
   <main>
-    <section class="controls" aria-label="เครื่องมือค้นหาและกรอง">
+    <section class="toolbar" aria-label="เครื่องมือค้นหา กรอง และจัดเรียง">
       <label class="field grow">
         <span>ค้นหา</span>
         <input id="q" type="search" placeholder="พิมพ์ชื่อเรื่อง…" autocomplete="off">
@@ -32,18 +37,122 @@
           <option value="manga">มังงะ</option>
         </select>
       </label>
+      <label class="field">
+        <span>สถานะ</span>
+        <select id="status">
+          <option value="">ทั้งหมด</option>
+          <option value="watching">กำลังดู</option>
+          <option value="completed">ดูจบแล้ว</option>
+          <option value="planning">จะดู</option>
+          <option value="onhold">พักไว้</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>เรียงตาม</span>
+        <select id="sort">
+          <option value="title">ชื่อ (ก–ฮ)</option>
+          <option value="year-desc">ปีล่าสุดก่อน</option>
+          <option value="rating-desc">คะแนนสูงสุด</option>
+          <option value="status">สถานะ</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="data-tools" aria-label="จัดการข้อมูล">
+      <button id="exportBtn" class="btn btn-ghost" type="button">⬇️ ส่งออก JSON</button>
+      <button id="importBtn" class="btn btn-ghost" type="button">⬆️ นำเข้า JSON</button>
+      <button id="resetBtn" class="btn btn-ghost" type="button">↺ โหลดรายการตั้งต้น</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
     </section>
 
     <p class="count" id="resultCount" aria-live="polite">กำลังโหลดรายการ…</p>
     <section class="grid" id="list" aria-label="รายการ"></section>
-    <p class="empty" id="empty" hidden>ไม่พบเรื่องที่ตรงกับตัวกรอง</p>
+    <p class="empty" id="empty" hidden>ไม่พบเรื่องที่ตรงกับตัวกรอง — ลองปรับคำค้นหาหรือหมวดหมู่ดูครับ</p>
     <p class="error" id="error" hidden></p>
   </main>
 
   <footer>
-    <p>ข้อมูลจาก <code>data/watchlist.json</code> · หน้า static สำหรับดูอย่างเดียว
-    ส่วนแอปเต็มที่แก้ไขได้คือ Streamlit (<code>app.py</code>)</p>
+    <p>ข้อมูลถูกเก็บในเบราว์เซอร์นี้ (localStorage) ไม่ส่งไปที่ใด ·
+    ใช้ <strong>ส่งออก JSON</strong> เพื่อสำรอง หรือก๊อปปี้ไปวางใน <code>data/watchlist.json</code> เพื่อเผยแพร่</p>
   </footer>
+
+  <!-- โมดัลเพิ่ม/แก้ไข -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">เพิ่มเรื่องใหม่</h2>
+        <button class="icon-btn" id="closeBtn" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <form id="entryForm" class="entry-form">
+        <input type="hidden" id="f-id">
+        <label class="field grow">
+          <span>ชื่อเรื่อง *</span>
+          <input id="f-title" type="text" required maxlength="200" placeholder="เช่น Frieren">
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>ประเภท</span>
+            <select id="f-kind">
+              <option value="anime">อนิเมะ</option>
+              <option value="manga">มังงะ</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>สถานะ</span>
+            <select id="f-status">
+              <option value="watching">กำลังดู</option>
+              <option value="completed">ดูจบแล้ว</option>
+              <option value="planning">จะดู</option>
+              <option value="onhold">พักไว้</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field grow">
+            <span>หมวดหมู่</span>
+            <input id="f-category" type="text" list="categoryList" maxlength="60" placeholder="เช่น แฟนตาซี & ผจญภัย">
+            <datalist id="categoryList"></datalist>
+          </label>
+          <label class="field">
+            <span>ปีที่ฉาย</span>
+            <input id="f-year" type="number" min="1900" max="2100" placeholder="2024">
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>ดูไปแล้ว (ตอน)</span>
+            <input id="f-watched" type="number" min="0" step="1" placeholder="0">
+          </label>
+          <label class="field">
+            <span>ทั้งหมด (ตอน)</span>
+            <input id="f-total" type="number" min="0" step="1" placeholder="เว้นว่างถ้าไม่รู้">
+          </label>
+          <label class="field">
+            <span>คะแนน (0–10)</span>
+            <input id="f-rating" type="number" min="0" max="10" step="0.1" placeholder="8.5">
+          </label>
+        </div>
+        <label class="field grow">
+          <span>ลิงก์ปก (URL)</span>
+          <input id="f-cover" type="url" placeholder="https://…/cover.jpg">
+        </label>
+        <label class="field grow">
+          <span>ความคืบหน้ารายซีซัน (หนึ่งบรรทัดต่อหนึ่งซีซัน)</span>
+          <textarea id="f-progress" rows="3" placeholder="SS1: 12/12&#10;SS2: 5/24"></textarea>
+        </label>
+        <label class="field grow">
+          <span>บันทึกเพิ่มเติม</span>
+          <textarea id="f-notes" rows="2" placeholder="ความรู้สึก, แนวทาง, หรืออะไรก็ได้…"></textarea>
+        </label>
+        <div class="modal-foot">
+          <button class="btn btn-ghost" type="button" id="cancelBtn">ยกเลิก</button>
+          <button class="btn btn-primary" type="submit">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
 
   <script src="app.js" defer></script>
 </body>
