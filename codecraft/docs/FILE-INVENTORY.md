@@ -17,7 +17,7 @@
 
 > เดิมใช้ absolute path (`/assets/...`) แล้วแก้เป็น relative
 > เมื่อ 2026-11-23 เพื่อให้ host ได้ทั้งที่ root ของโดเมนและ
-> subfolder (เช่น GitHub Pages ที่ `...github.io/kuroya/`)
+> subfolder (เช่น GitHub Pages ที่ `...github.io/project/`)
 
 ดังนั้น:
 

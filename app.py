@@ -51,7 +51,7 @@ def publish_watchlist(entries: list[dict[str, Any]]) -> str:
             "เพิ่ม GITHUB_TOKEN ใน .streamlit/secrets.toml ก่อนเผยแพร่"
         )
 
-    api_url = "https://api.github.com/repos/affranphanjampee-art/kuroya/contents/data/watchlist.json"
+    api_url = "https://api.github.com/repos/codecraftth/project/contents/data/watchlist.json"
     headers = {
         "Accept": "application/vnd.github+json",
         "Authorization": f"Bearer {token}",
