@@ -24,19 +24,18 @@ jobs:
   dispatch:
     runs-on: ubuntu-latest
     steps:
-      - name: Report skipped (no token configured)
-        if: ${{ secrets.ROOT_DISPATCH_TOKEN == '' }}
-        run: |
-          echo "ROOT_DISPATCH_TOKEN is not set in this repo, so the root-domain"
-          echo "site will pick up this change on its 30-minute schedule in"
-          echo "codecraftth/codecraftth.github.io. To deploy immediately after"
-          echo "every push, add that secret (fine-grained PAT for"
-          echo "codecraftth/codecraftth.github.io with Actions: Read and write)."
-      - name: Trigger root-domain deploy
-        if: ${{ secrets.ROOT_DISPATCH_TOKEN != '' }}
+      - name: Trigger root-domain deploy (or report skipped)
         env:
           GH_TOKEN: ${{ secrets.ROOT_DISPATCH_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "ROOT_DISPATCH_TOKEN is not set in this repo, so the root-domain"
+            echo "site will pick up this change on its 30-minute schedule in"
+            echo "codecraftth/codecraftth.github.io. To deploy immediately after"
+            echo "every push, add that secret (fine-grained PAT for"
+            echo "codecraftth/codecraftth.github.io with Actions: Read and write)."
+            exit 0
+          fi
           gh api -X POST repos/codecraftth/codecraftth.github.io/dispatches \
             -f event_type=deploy-codecraft
           echo "Requested deploy of codecraftth.github.io from this repo's main."
