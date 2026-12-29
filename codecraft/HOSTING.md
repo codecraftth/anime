@@ -8,15 +8,19 @@ host ที่ไหนก็ได้ที่เสิร์ฟไฟล์ st
 > (`example.com/`) และแบบ subfolder (`example.com/project/`)
 > ขอแค่เก็บโครงสร้างโฟลเดอร์ `codecraft/` ไว้ครบ ห้ามย้ายไฟล์แยกกัน
 
-## วิธีที่ 1 — GitHub Pages จาก repo นี้ (ไม่ใช้ Vercel)
+## วิธีที่ 1 — GitHub Pages ที่โดเมนหลัก (repo `codecraftth.github.io`)
 
-repo นี้มี workflow `.github/workflows/pages.yml` ที่ publish โฟลเดอร์
-`codecraft/` ขึ้น GitHub Pages อัตโนมัติเมื่อ push
+เว็บมีที่อยู่เดียวที่ root domain: **https://codecraftth.github.io/**
 
-- **URL:** https://codecraftth.github.io/project/
-- เปิดใช้ครั้งแรก: Settings → Pages → Source เลือก **GitHub Actions**
-  (ทำแล้วในรอบนี้ — ถ้า workflow ไม่รัน ให้เปิดเองที่หน้านี้)
-- แก้ไฟล์ใน `codecraft/` แล้ว push → เว็บอัปเดตเอง
+ไฟล์ต้นฉบับอยู่ที่ repo `project` โฟลเดอร์ `codecraft/` (branch `main`)
+ส่วน repo `codecraftth.github.io` มี workflow ที่ดึงโฟลเดอร์นั้นไป
+deploy ขึ้น root domain ให้อัตโนมัติทุก 30 นาที จึงไม่ต้อง copy ไฟล์ซ้ำ
+
+- repo `project` ปิด GitHub Pages แล้ว เว็บที่ `/project/` ไม่ deploy ซ้ำ
+  (ลบ workflow `.github/workflows/pages.yml` ออกจาก repo `project` แล้ว)
+- แก้ไฟล์ใน `codecraft/` แล้ว push เข้า `main` → เว็บที่โดเมนหลักอัปเดตเอง
+  ภายในรอบ sync ถัดไป (หรือกดสั่ง deploy เองที่ repo
+  `codecraftth.github.io` → Actions → Run workflow)
 - หมายเหตุ: GitHub Pages ไม่รองรับ custom headers (cache/security)
   แต่เว็บทำงานได้ปกติ — headers ใน `vercel.json`/`netlify.toml`
   มีผลเฉพาะ host ที่รองรับ
