@@ -22,6 +22,10 @@ deploy ขึ้น root domain ให้อัตโนมัติทุก 30
 - แก้ไฟล์ใน `codecraft/` แล้ว push เข้า `main` → เว็บที่โดเมนหลักอัปเดตเอง
   ภายในรอบ sync ถัดไป (หรือกดสั่ง deploy เองที่ repo
   `codecraftth.github.io` → Actions → Run workflow)
+- ถ้าตั้ง secret `ROOT_DISPATCH_TOKEN` ใน repo `project` ไว้ (fine-grained
+  PAT ของ repo `codecraftth.github.io` สิทธิ์ Actions: Read and write)
+  workflow `sync-root-site.yml` ใน repo นี้จะสั่งให้โดเมนหลัก deploy ทันที
+  หลัง push โดยไม่ต้องรอรอบเวลา ถ้ายังไม่ตั้ง workflow จะข้ามไปเฉย ๆ
 - หมายเหตุ: GitHub Pages ไม่รองรับ custom headers (cache/security)
   แต่เว็บทำงานได้ปกติ — headers ใน `vercel.json`/`netlify.toml`
   มีผลเฉพาะ host ที่รองรับ
