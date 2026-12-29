@@ -29,17 +29,11 @@ The supplied list is stored in `data/watchlist.json` and remains on the local ma
 
 ## Static page (GitHub Pages)
 
-The AniVault static page in `anivault/` (`index.html`, `styles.css`,
-`app.js`, `data.js`) is published at
-https://codecraftth.github.io/anime/ . `data.js` is a generated copy
-of `data/watchlist.json` (regenerate it when the watchlist changes)
-and edits made on the page are kept in the browser's local storage
-only — including the full tool set: continue-watching +1, inline
-episode editing on cards, a detail dialog (add seasons, dates, tags,
-links), add-entry with AniList quick search, deep-stats charts, a
-PIN-locked personal safe for files/links, and export/import/reset.
-The full editable app remains the Streamlit app in `app.py`;
-GitHub Pages serves static files only.
+A read-only static viewer in `anime-site/` is published at
+https://codecraftth.github.io/anime/ (search/filter/browse only).
+The full editable app remains
+the Streamlit app in `app.py`; GitHub Pages serves static files
+only, so editing/publishing is not available on the static page.
 
 ## Share as read-only
 
