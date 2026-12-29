@@ -27,7 +27,7 @@ repo นี้มี workflow `.github/workflows/pages.yml` ที่ publish �
 `bisque-garden` อยู่แล้ว (build ด้วย `python3 fetch.py` → `dist/`)
 ไฟล์ใน Git นี้เป็น snapshot แบบ static — host แยกได้ดังนี้:
 
-1. เปิด Vercel → **Add New → Project** → เลือก repo `codecraftth/project`
+1. เปิด Vercel → **Add New → Project** → เลือก repo `project`
 2. ตั้งค่า:
    - **Root Directory:** `codecraft`
    - **Framework Preset:** `Other`
