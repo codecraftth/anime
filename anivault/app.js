@@ -670,6 +670,27 @@
         fb.setAttribute("aria-hidden", "true");
         fb.textContent = "📺";
         img.replaceWith(fb);
+        const id = img.dataset.entryImg;
+        if (id && !img.dataset.retried) {
+          img.dataset.retried = "1";
+          const entry = byId(id);
+          if (entry && entry.cover) {
+            const badSrc = entry.cover;
+            entry.cover = null;
+            if (artCache[id] && artCache[id].cover === badSrc) delete artCache[id];
+            fetchArtFor(entry)
+              .then((art) => {
+                if (art && !art.miss) {
+                  artCache[id] = art;
+                  writeJSON(LS_ART, artCache);
+                  applyArt(entry);
+                  renderHome();
+                  if (openEntryId === id && !$("#detailModal")?.hidden) renderDetail();
+                }
+              })
+              .catch(() => {});
+          }
+        }
       });
     });
   }
@@ -1636,14 +1657,54 @@
     });
   }
 
+  async function fetchKitsuArt(entry) {
+    const kindPath = entry.kind === "manga" ? "manga" : "anime";
+    const params = new URLSearchParams({
+      "filter[text]": entry.title,
+      "page[limit]": "1",
+      [`fields[${kindPath}]`]: "posterImage,titles,canonicalTitle,startDate,averageRating,status",
+    });
+    const res = await fetch(`https://kitsu.io/api/edge/${kindPath}?${params.toString()}`);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const item = Array.isArray(json?.data) ? json.data[0] : null;
+    const attrs = item?.attributes;
+    if (!attrs?.posterImage) return null;
+    const titles = attrs.titles || {};
+    const variants = [titles.en, titles.en_us, attrs.canonicalTitle, titles.en_jp].filter(Boolean);
+    if (titleMatchScore(entry.title, variants) < 0.5) return null;
+    const statusMap = { current: "RELEASING", finished: "FINISHED", upcoming: "NOT_YET_RELEASED" };
+    return {
+      cover: attrs.posterImage.large || attrs.posterImage.original || null,
+      alt: attrs.canonicalTitle && normalizeTitle(attrs.canonicalTitle) !== normalizeTitle(entry.title) ? attrs.canonicalTitle : null,
+      year: attrs.startDate ? parseInt(String(attrs.startDate).slice(0, 4), 10) || null : null,
+      genres: [],
+      description: null,
+      anilistId: null,
+      idMal: null,
+      aniStatus: statusMap[attrs.status] || null,
+      avgScore: attrs.averageRating != null ? parseFloat(attrs.averageRating) / 10 : null,
+      miss: false,
+      source: "kitsu",
+    };
+  }
+
   async function fetchArtFor(entry) {
     const type = entry.kind === "manga" ? "MANGA" : "ANIME";
-    const data = await anilistQuery(ART_QUERY, { search: entry.title, type });
-    const art = mediaToArt(data?.Media, entry.title);
-    if (!art.miss && art.cover && !art.color) {
-      art.color = await extractDominantColor(art.cover);
+    try {
+      const data = await anilistQuery(ART_QUERY, { search: entry.title, type });
+      const art = mediaToArt(data?.Media, entry.title);
+      if (!art.miss) return art;
+    } catch {
+      /* fall through to the Kitsu cover source */
     }
-    return art;
+    try {
+      const k = await fetchKitsuArt(entry);
+      if (k && !k.miss) return k;
+    } catch {
+      /* no cover source reachable — caller caches a timed miss */
+    }
+    return mediaToArt(null, "");
   }
 
   async function fetchMediaBySearch(title, kind) {
@@ -1667,34 +1728,61 @@
   }
 
   async function enrichArtwork() {
-    const missing = entries.filter((e) => !artCache[e.id] && !e.cover);
+    const renderNow = () => {
+      if (!HAS_DOM) return;
+      if (!$("#detailModal")?.hidden && openEntryId) renderDetail();
+      else if (document.body.classList.contains("inprofile")) renderProfile();
+      else renderHome();
+    };
+    const RETRY_MS = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const missing = entries.filter((e) => {
+      const a = artCache[e.id];
+      if (!a) return true;
+      return a.miss && now - (a.missAt || 0) > RETRY_MS;
+    });
     if (missing.length) {
       let cursor = 0;
       const worker = async () => {
         while (cursor < missing.length) {
           const entry = missing[cursor++];
           try {
-            artCache[entry.id] = await fetchArtFor(entry);
+            const art = await fetchArtFor(entry);
+            if (art.miss) art.missAt = Date.now();
+            artCache[entry.id] = art;
           } catch {
-            artCache[entry.id] = { cover: null, alt: null, year: null, genres: [], description: null, anilistId: null, idMal: null, aniStatus: null, avgScore: null, miss: true };
+            artCache[entry.id] = { cover: null, alt: null, year: null, genres: [], description: null, anilistId: null, idMal: null, aniStatus: null, avgScore: null, miss: true, missAt: Date.now() };
           }
         }
       };
       await Promise.all(Array.from({ length: 4 }, worker));
       writeJSON(LS_ART, artCache);
+      entries.forEach(applyArt);
+      renderNow(); // covers/metadata first — accent colours come in the background
     }
-    // lazy colour pass for covers we already knew about
-    const needColor = entries.filter((e) => e.cover && artCache[e.id] && !artCache[e.id].color && !artCache[e.id]._colorTried);
-    for (const e of needColor) {
-      artCache[e.id]._colorTried = true;
-      artCache[e.id].color = await extractDominantColor(e.cover);
+    const needColor = entries.filter((e) => e.cover && !(artCache[e.id] && artCache[e.id].color) && !(artCache[e.id] && artCache[e.id]._colorTried));
+    if (needColor.length) {
+      let found = false;
+      for (let i = 0; i < needColor.length; i += 6) {
+        const chunk = needColor.slice(i, i + 6);
+        await Promise.all(
+          chunk.map(async (e) => {
+            if (!artCache[e.id]) artCache[e.id] = { cover: e.cover };
+            artCache[e.id]._colorTried = true;
+            const c = await extractDominantColor(e.cover);
+            if (c) {
+              artCache[e.id].color = c;
+              found = true;
+            }
+          })
+        );
+      }
+      writeJSON(LS_ART, artCache);
+      if (found) {
+        entries.forEach(applyArt);
+        renderNow();
+      }
     }
-    if (needColor.length) writeJSON(LS_ART, artCache);
-    entries.forEach(applyArt);
-    if (!HAS_DOM) return;
-    if (!$("#detailModal")?.hidden && openEntryId) renderDetail();
-    else if (document.body.classList.contains("inprofile")) renderProfile();
-    else renderHome();
   }
 
   /* ---------------- AniList airing schedule (6h cache) ---------------- */
