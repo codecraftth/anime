@@ -5,7 +5,7 @@ host ที่ไหนก็ได้ที่เสิร์ฟไฟล์ st
 
 > โค้ดใช้ **relative path** (`assets/...`, `sw.js`,
 > `offline-manifest-...json`) จึงทำงานได้ทั้งแบบ root ของโดเมน
-> (`example.com/`) และแบบ subfolder (`example.com/kuroya/`)
+> (`example.com/`) และแบบ subfolder (`example.com/project/`)
 > ขอแค่เก็บโครงสร้างโฟลเดอร์ `codecraft/` ไว้ครบ ห้ามย้ายไฟล์แยกกัน
 
 ## วิธีที่ 1 — GitHub Pages จาก repo นี้ (ไม่ใช้ Vercel)
@@ -13,7 +13,7 @@ host ที่ไหนก็ได้ที่เสิร์ฟไฟล์ st
 repo นี้มี workflow `.github/workflows/pages.yml` ที่ publish โฟลเดอร์
 `codecraft/` ขึ้น GitHub Pages อัตโนมัติเมื่อ push
 
-- **URL:** https://affranphanjampee-art.github.io/kuroya/
+- **URL:** https://codecraftth.github.io/project/
 - เปิดใช้ครั้งแรก: Settings → Pages → Source เลือก **GitHub Actions**
   (ทำแล้วในรอบนี้ — ถ้า workflow ไม่รัน ให้เปิดเองที่หน้านี้)
 - แก้ไฟล์ใน `codecraft/` แล้ว push → เว็บอัปเดตเอง
@@ -27,7 +27,7 @@ repo นี้มี workflow `.github/workflows/pages.yml` ที่ publish �
 `bisque-garden` อยู่แล้ว (build ด้วย `python3 fetch.py` → `dist/`)
 ไฟล์ใน Git นี้เป็น snapshot แบบ static — host แยกได้ดังนี้:
 
-1. เปิด Vercel → **Add New → Project** → เลือก repo `affranphanjampee-art/kuroya`
+1. เปิด Vercel → **Add New → Project** → เลือก repo `project`
 2. ตั้งค่า:
    - **Root Directory:** `codecraft`
    - **Framework Preset:** `Other`

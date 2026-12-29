@@ -1,7 +1,7 @@
 // Cloudflare Workers (Git) config — serves CODECRAFT static site from this folder.
 // Deploy command: npx wrangler deploy (runs in codecraft/ = Root directory setting)
 {
-  "name": "codecraftth",
+  "name": "project",
   "compatibility_date": "2026-11-23",
   "assets": {
     "directory": "./"

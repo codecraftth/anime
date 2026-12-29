@@ -33,7 +33,7 @@ C, Python, C++, C# และ Java พร้อมแบบฝึกและแ�
 รวม 636 ไฟล์ (~163 MB — ~112 MB เป็น vendor WASM, ~39 MB เป็นคลิปวิดีโอบทเรียน 4 ไฟล์)
 
 > ⚠️ เว็บนี้ใช้ relative path — host ได้ทั้ง root และ subfolder
-> (เช่น GitHub Pages ที่ `...github.io/kuroya/`) แต่ห้ามย้ายไฟล์
+> (เช่น GitHub Pages ที่ `...github.io/project/`) แต่ห้ามย้ายไฟล์
 > แยกจากโครงสร้าง `codecraft/` โดยไม่แก้โค้ด
 
 ## วิธีรัน (ดูตัวอย่าง)
