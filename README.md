@@ -31,8 +31,9 @@ The supplied list is stored in `data/watchlist.json` and remains on the local ma
 
 Retired at the owner's request: https://codecraftth.github.io/anime/
 no longer serves the read-only static viewer in `anime-site/`
-and now returns 404 (only a placeholder `404.html` is published
-by `.github/workflows/pages.yml`). The viewer code and the
+and now returns 404 (the last published artifact contains
+only a placeholder `404.html`, and no deployment workflow
+remains in this repo). The viewer code and the
 Streamlit app in `app.py` remain in this repo but are not
 deployed. To fully remove the Pages assignment, a repo admin
 disables GitHub Pages in Settings > Pages (Source: Deploy from
