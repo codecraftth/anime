@@ -34,7 +34,11 @@ The AniVault static page in `anivault/` (`index.html`, `styles.css`,
 https://codecraftth.github.io/anime/ . `data.js` is a generated copy
 of `data/watchlist.json` (regenerate it when the watchlist changes)
 and edits made on the page are kept in the browser's local storage
-only. The full editable app remains the Streamlit app in `app.py`;
+only — including the full tool set: continue-watching +1, inline
+episode editing on cards, a detail dialog (add seasons, dates, tags,
+links), add-entry with AniList quick search, deep-stats charts, a
+PIN-locked personal safe for files/links, and export/import/reset.
+The full editable app remains the Streamlit app in `app.py`;
 GitHub Pages serves static files only.
 
 ## Share as read-only
