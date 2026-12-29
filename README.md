@@ -29,11 +29,12 @@ The supplied list is stored in `data/watchlist.json` and remains on the local ma
 
 ## Static page (GitHub Pages)
 
-A read-only static viewer in `anime-site/` is published at
-https://codecraftth.github.io/anime/ (search/filter/browse only).
-The full editable app remains
-the Streamlit app in `app.py`; GitHub Pages serves static files
-only, so editing/publishing is not available on the static page.
+The AniVault static page in `anivault/index.html` is published at
+https://codecraftth.github.io/anime/ . Its watchlist data is embedded
+in that file (copied from `data/watchlist.json`; regenerate it when
+the watchlist changes) and edits made on the page are kept in the
+browser's local storage only. The full editable app remains the
+Streamlit app in `app.py`; GitHub Pages serves static files only.
 
 ## Share as read-only
 
